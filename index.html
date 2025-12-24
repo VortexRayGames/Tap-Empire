@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Tap Empire</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+body { font-family: 'Press Start 2P', cursive; background: linear-gradient(to bottom, #0d0d1a, #1e1e2f); color:#fff; margin:0; padding:0; overflow-x:hidden; }
+h1 { font-size:3em; margin:20px 0; text-shadow:2px 2px #000; }
+#gameContainer { text-align:center; padding:10px; }
+#coins,#tapPower,#autoIncome,#prestigeLevel,#bonusText { font-size:1.3em; margin:5px; }
+button { font-family: 'Press Start 2P', cursive; font-size:1.1em; padding:12px 25px; margin:10px; border-radius:15px; border:none; cursor:pointer; transition: transform 0.15s, box-shadow 0.15s; background:#ffcc00; color:#000; }
+button:hover { transform:scale(1.1); box-shadow:0 0 20px #fff; }
+#shop { margin-top:30px; display:flex; flex-wrap:wrap; justify-content:center; }
+.shop-item { background:#3a3a5c; padding:15px; margin:10px; width:220px; border-radius:12px; box-shadow:0 0 15px #000; display:flex; flex-direction:column; align-items:center; }
+.shop-item img { width:50px; height:50px; margin-bottom:5px; }
+#bonusText { font-size:1.2em; margin:10px; color:#FFD700; animation:pulse 1s infinite; }
+@keyframes pulse { 0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)} }
+.coin-float { position:absolute; font-size:1.4em; color:#FFD700; pointer-events:none; animation:floatUp 1s forwards; }
+@keyframes floatUp { 0%{opacity:1; transform:translateY(0);} 100%{opacity:0; transform:translateY(-120px);} }
+#backgroundParticles { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+</style>
+</head>
+<body>
+
+<h1>Ultimate Tap Empire 🌟</h1>
+<div id="gameContainer">
+  <div id="coins">Coins: 0</div>
+  <div id="tapPower">Tap Power: 1</div>
+  <div id="autoIncome">Auto Income: 0/sec</div>
+  <div id="prestigeLevel">Prestige: 0</div>
+  <div id="bonusText"></div>
+  <button id="tapButton">TAP 💰</button>
+
+  <div id="shop">
+    <div class="shop-item"><img src="https://img.icons8.com/emoji/48/000000/up-arrow-emoji.png"/><button id="tapUpgrade">Upgrade Tap (+1) - Cost: 20</button></div>
+    <div class="shop-item"><img src="https://img.icons8.com/emoji/48/000000/robot-emoji.png"/><button id="autoUpgrade">Buy Auto (+1/sec) - Cost: 75</button></div>
+    <div class="shop-item"><img src="https://img.icons8.com/emoji/48/000000/fire-emoji.png"/><button id="boostUpgrade">🔥 PERMA BOOST x2 - Cost: 500</button></div>
+    <div class="shop-item"><img src="https://img.icons8.com/emoji/48/000000/star-emoji.png"/><button id="prestige">⭐ PRESTIGE RESET - Cost: 1500</button></div>
+    <div class="shop-item"><img src="https://img.icons8.com/color/48/000000/youtube-play.png"/><button id="subscribeBtn">Subscribe @VortexRayGames</button></div>
+  </div>
+</div>
+
+<div id="backgroundParticles"></div>
+
+<audio id="tapSound" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+<audio id="buySound" src="https://www.soundjay.com/button/sounds/button-3.mp3"></audio>
+<audio id="bonusSound" src="https://www.soundjay.com/button/sounds/button-10.mp3"></audio>
+
+<script>
+// Game Variables
+let coins = 0, coinsPerTap = 1, autoCoins = 0, prestige = 0;
+let tapUpgradeCost = 20, autoUpgradeCost = 75, boostCost = 500, prestigeCost = 1500;
+let boostBought = false;
+
+// Display Update
+function updateDisplay() {
+  document.getElementById('coins').innerText = "Coins: "+coins;
+  document.getElementById('tapPower').innerText = "Tap Power: "+coinsPerTap;
+  document.getElementById('autoIncome').innerText = "Auto Income: "+autoCoins+"/sec";
+  document.getElementById('prestigeLevel').innerText = "Prestige: "+prestige;
+}
+
+// Sound Play
+function playSound(id){ let s=document.getElementById(id); s.currentTime=0; s.play(); }
+
+// Floating Coin
+function floatCoin(x,y){ let coin=document.createElement('div'); coin.className='coin-float'; coin.style.left=x+'px'; coin.style.top=y+'px'; coin.innerText='💰'; document.body.appendChild(coin); setTimeout(()=>coin.remove(),1000); }
+
+// Background Particles
+const particleContainer=document.getElementById('backgroundParticles');
+for(let i=0;i<50;i++){
+  let p=document.createElement('div'); p.className='coin-float'; p.style.left=Math.random()*window.innerWidth+'px';
+  p.style.top=Math.random()*window.innerHeight+'px'; p.style.fontSize=(5+Math.random()*10)+'px';
+  particleContainer.appendChild(p);
+  animateParticle(p);
+}
+function animateParticle(p){ let y=parseFloat(p.style.top); setInterval(()=>{ y+=0.5; if(y>window.innerHeight){y=0; p.style.left=Math.random()*window.innerWidth+'px';} p.style.top=y+'px'; },30);}
+
+// Tap Button
+document.getElementById('tapButton').onclick=(e)=>{
+  let gain=coinsPerTap; if(boostBought) gain*=2;
+  coins+=gain; playSound('tapSound'); floatCoin(e.clientX,e.clientY);
+
+  if(Math.random()<0.07){ let bonus=gain*5; coins+=bonus; document.getElementById('bonusText').innerText="BONUS! +"+bonus+" coins!"; playSound('bonusSound'); setTimeout(()=>{document.getElementById('bonusText').innerText=''},2000);}
+  updateDisplay();
+}
+
+// Tap Upgrade
+document.getElementById('tapUpgrade').onclick=()=>{
+  if(coins>=tapUpgradeCost){ coins-=tapUpgradeCost; coinsPerTap+=1+prestige; tapUpgradeCost=Math.floor(tapUpgradeCost*1.5); document.getElementById('tapUpgrade').innerText="Upgrade Tap (+1) - Cost: "+tapUpgradeCost; playSound('buySound'); updateDisplay();}
+}
+
+// Auto Upgrade
+document.getElementById('autoUpgrade').onclick=()=>{
+  if(coins>=autoUpgradeCost){ coins-=autoUpgradeCost; autoCoins+=1+prestige; autoUpgradeCost=Math.floor(autoUpgradeCost*1.7); document.getElementById('autoUpgrade').innerText="Buy Auto (+1/sec) - Cost: "+autoUpgradeCost; playSound('buySound'); updateDisplay();}
+}
+
+// Boost
+document.getElementById('boostUpgrade').onclick=()=>{
+  if(!boostBought && coins>=boostCost){ boostBought=true; coins-=boostCost; document.getElementById('boostUpgrade').innerText="🔥 PERMA BOOST PURCHASED"; playSound('buySound'); updateDisplay();}
+}
+
+// Prestige
+document.getElementById('prestige').onclick=()=>{
+  if(coins>=prestigeCost){ prestige++; coins=0; coinsPerTap=1+prestige; autoCoins=prestige; tapUpgradeCost=20; autoUpgradeCost=75; prestigeCost=Math.floor(prestigeCost*2); document.getElementById('prestige').innerText="⭐ PRESTIGE RESET - Cost: "+prestigeCost; playSound('buySound'); updateDisplay();}
+}
+
+// Subscribe Button
+document.getElementById('subscribeBtn').onclick=()=>{ window.open("https://www.youtube.com/@VortexRayGames","_blank"); }
+
+// Auto loop
+setInterval(()=>{ coins+=autoCoins; updateDisplay(); },1000);
+
+updateDisplay();
+</script>
+
+</body>
+</html>
